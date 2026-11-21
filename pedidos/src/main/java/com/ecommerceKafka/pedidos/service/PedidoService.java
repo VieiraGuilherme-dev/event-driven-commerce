@@ -10,6 +10,7 @@ import com.ecommerceKafka.pedidos.model.Pedido;
 import com.ecommerceKafka.pedidos.model.enums.StatusPedido;
 import com.ecommerceKafka.pedidos.model.enums.TipoPagamento;
 import com.ecommerceKafka.pedidos.model.exception.ItemNaoEncontradoException;
+import com.ecommerceKafka.pedidos.publisher.PagamentoPublisher;
 import com.ecommerceKafka.pedidos.publisher.PedidoPublisher;
 import com.ecommerceKafka.pedidos.repository.ItemPedidoRepository;
 import com.ecommerceKafka.pedidos.repository.PedidoRepository;
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,13 +36,22 @@ public class PedidoService {
     private final ClientesClient clientesClient;
     private final ProdutosClient produtosClient;
     private final PedidoPublisher pedidoPublisher;
+    private final PagamentoPublisher pagamentoPublisher;
 
     @Transactional
     public Pedido criarPedido(Pedido pedido){
         validator.validar(pedido);
+        calcularTotal(pedido);
         realizarPersistencia(pedido);
         enviarSolicitacaoPagamento(pedido);
         return pedido;
+    }
+
+    private void calcularTotal(Pedido pedido) {
+        BigDecimal total = pedido.getItens().stream()
+                .map(item -> item.getValorUnitario().multiply(BigDecimal.valueOf(item.getQuantidade())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        pedido.setTotal(total);
     }
 
     private void enviarSolicitacaoPagamento(Pedido pedido) {
@@ -64,16 +75,20 @@ public class PedidoService {
 
         Pedido pedido = pedidoEncontrado.get();
         if(sucess){
-            pedido.setStatus(StatusPedido.PAGO);
-            repository.save(pedido);
-            var dadosCliente = clientesClient.obterDados(pedido.getCodigoCliente()).getBody();
-            pedido.setDadosCliente(dadosCliente);
-            pedidoPublisher.publicarPedidoPago(pedido);
+            prepararEPublicarPedidoPago(pedido);
         }else{
             pedido.setStatus(StatusPedido.ERRO_PAGAMENTO);
             pedido.setObservacoes(observacoes);
             repository.save(pedido);
         }
+    }
+
+    private void prepararEPublicarPedidoPago(Pedido pedido) {
+        pedido.setStatus(StatusPedido.PAGO);
+        carregarDadosCliente(pedido);
+        carregarItensPedido(pedido);
+        repository.save(pedido);
+        pedidoPublisher.publicarPedidoPago(pedido);
     }
 
     @Transactional
@@ -109,6 +124,11 @@ public class PedidoService {
 
     private void carregarDadosCliente(Pedido pedido) {
         var dadosCliente = clientesClient.obterDados(pedido.getCodigoCliente()).getBody();
+        if (dadosCliente == null) {
+            throw new ItemNaoEncontradoException(
+                String.format("Cliente não encontrado para o código %d", pedido.getCodigoCliente())
+            );
+        }
         pedido.setDadosCliente(dadosCliente);
     }
 
@@ -120,6 +140,11 @@ public class PedidoService {
 
     private void carregarDadosProduto(ItemPedido item) {
         var produto = produtosClient.obterDados(item.getCodigoProduto()).getBody();
+        if (produto == null) {
+            throw new ItemNaoEncontradoException(
+                String.format("Produto não encontrado para o código %d", item.getCodigoProduto())
+            );
+        }
         item.setNome(produto.nome());
     }
 }

@@ -47,10 +47,10 @@ public class PedidoValidator {
             var response = produtosClient.obterDados(item.getCodigoProduto());
             ProdutoRepresentation produto = response.getBody();
             log.info("Produto de código {} encontrado: {}", produto.codigo(), produto.nome());
+            item.setValorUnitario(produto.valorUnitario());
         } catch (FeignException.NotFound e){
             var message = String.format("Produto de código %d não encontrado.", item.getCodigoProduto());
             throw new ValidationException("códigoProduto",message);
         }
-
     }
 }

@@ -2,6 +2,11 @@ spring:
   application:
     name: pedidos
 
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: false
+
   datasource:
     url: jdbc:postgresql://localhost:5432/icompraspedidos
     username: postgres
