@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: faturamento
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-unknown-properties: false
+
+  kafka:
+    bootstrap-servers: ${icompras.config.kafka.server-url}
+    consumer:
+      group-id: icompras-faturamento
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+server:
+  port: 8084
+
+# noinspection undefined
+icompras:
+  config:
+    kafka:
+      server-url: 'localhost:29092'
+      topics:
+        pedidos-pagos: 'icompras.pedidos-pagos'
+        pedidos-faturados: 'icompras.pedidos-faturados'
+
+    bucket:
+      url: 'http://localhost:9000'
+      access-key: 'minioadmin'
+      secret-key: 'minioadmin'
+      bucket-name: 'icompras'
