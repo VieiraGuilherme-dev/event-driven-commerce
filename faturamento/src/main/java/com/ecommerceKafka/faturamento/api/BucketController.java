@@ -5,6 +5,7 @@ import com.ecommerceKafka.faturamento.bucket.BucketFile;
 import com.ecommerceKafka.faturamento.bucket.BucketService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -49,7 +50,12 @@ public class BucketController {
 
     @GetMapping
     public ResponseEntity<String> getUrl(@RequestParam String fileName) {
-        return ResponseEntity.ok(service.getUrl(fileName));
+        try{
+            String url = service.getUrl(fileName);
+            return  ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY).body(url);
+        }catch (Exception e){
+            return ResponseEntity.status(500).body("Erro ao obter URL do arquivo: " + e.getMessage());
+        }
     }
 
     @ExceptionHandler(BucketException.class)
