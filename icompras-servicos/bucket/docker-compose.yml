@@ -1,0 +1,33 @@
+services:
+  minio:
+    image: dhi.io/minio:0.20251015.172955
+    container_name: bucket_i_compras
+    restart: always
+    # A imagem já tem "minio" como entrypoint; aqui vão só os argumentos
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000" # API S3
+      - "9001:9001" # Console web
+    volumes:
+      - minio_data:/data
+    # Sem healthcheck: a imagem dhi.io não tem shell, curl nem mc
+
+  # Cria o bucket automaticamente ao subir o MinIO
+  minio-init:
+    image: pgsty/mc:latest
+    depends_on:
+      - minio
+    # Tenta até o MinIO aceitar conexões, já que não há healthcheck
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 minioadmin minioadmin; do
+        echo 'Aguardando o MinIO...'; sleep 2;
+      done &&
+      mc mb --ignore-existing local/icompras
+      "
+
+volumes:
+  minio_data:
