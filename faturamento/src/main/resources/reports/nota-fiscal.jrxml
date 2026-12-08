@@ -3,6 +3,9 @@
 <jasperReport name="nota-fiscal" language="java" dpi="72" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="bb4f93c1-b34c-4b72-bf07-e0556f4b65ae">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
 
+	<!-- Fonte padrao de todos os elementos (vem do jasperreports-fonts e tem variante negrito) -->
+	<style name="Padrao" default="true" fontName="DejaVu Sans"/>
+
 	<!-- ===== Dados do pedido e do cliente (parametros) ===== -->
 	<parameter name="CODIGO_PEDIDO" class="java.lang.Long"/>
 	<parameter name="DATA_PEDIDO" class="java.time.LocalDateTime"/>
@@ -63,10 +66,10 @@
 		<element kind="textField" x="70" y="25" width="250" height="16" fontSize="9" blankWhenNull="true">
 			<expression><![CDATA[$P{NOME}]]></expression>
 		</element>
-		<element kind="staticText" x="330" y="25" width="50" height="16" fontSize="9" bold="true">
+		<element kind="staticText" x="330" y="25" width="56" height="16" fontSize="9" bold="true">
 			<text><![CDATA[CPF:]]></text>
 		</element>
-		<element kind="textField" x="380" y="25" width="165" height="16" fontSize="9" blankWhenNull="true">
+		<element kind="textField" x="386" y="25" width="159" height="16" fontSize="9" blankWhenNull="true">
 			<expression><![CDATA[$P{CPF}]]></expression>
 		</element>
 
@@ -76,10 +79,10 @@
 		<element kind="textField" x="70" y="45" width="250" height="16" fontSize="9" blankWhenNull="true">
 			<expression><![CDATA[$P{EMAIL}]]></expression>
 		</element>
-		<element kind="staticText" x="330" y="45" width="50" height="16" fontSize="9" bold="true">
+		<element kind="staticText" x="330" y="45" width="56" height="16" fontSize="9" bold="true">
 			<text><![CDATA[Telefone:]]></text>
 		</element>
-		<element kind="textField" x="380" y="45" width="165" height="16" fontSize="9" blankWhenNull="true">
+		<element kind="textField" x="386" y="45" width="159" height="16" fontSize="9" blankWhenNull="true">
 			<expression><![CDATA[$P{TELEFONE}]]></expression>
 		</element>
 

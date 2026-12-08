@@ -55,6 +55,12 @@
 			<artifactId>jasperreports-pdf</artifactId>
 			<version>${jasperreports.version}</version>
 		</dependency>
+		<!-- Fontes DejaVu embutidas no PDF: sem elas o negrito do template não é aplicado -->
+		<dependency>
+			<groupId>net.sf.jasperreports</groupId>
+			<artifactId>jasperreports-fonts</artifactId>
+			<version>${jasperreports.version}</version>
+		</dependency>
 
 		<dependency>
 			<groupId>org.projectlombok</groupId>
