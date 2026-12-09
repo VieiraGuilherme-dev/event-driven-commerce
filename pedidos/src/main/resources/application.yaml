@@ -21,6 +21,10 @@ spring:
       hibernate:
         format_sql: true
 
+  kafka:
+    consumer:
+      group-id: icompras-pedidos
+
 server:
   port: 8085
 
@@ -38,5 +42,5 @@ icompras:
       server-url: 'localhost:29092'
       topics:
         pedidos-pagos: 'icompras.pedidos-pagos'
-        pedidos-faturados: 'icompras.pedidos-faturados'
+        pedidos-faturados: 'icompras-pedidos-faturado'
         pedidos-enviados: 'icompras.pedidos-enviados'

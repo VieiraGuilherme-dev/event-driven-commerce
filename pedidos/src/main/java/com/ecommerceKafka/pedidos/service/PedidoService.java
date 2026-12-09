@@ -92,6 +92,22 @@ public class PedidoService {
     }
 
     @Transactional
+    public void atualizarPedidoFaturado(Long codigoPedido, StatusPedido status, String urlNotaFiscal) {
+        var pedidoEncontrado = repository.findById(codigoPedido);
+
+        if (pedidoEncontrado.isEmpty()) {
+            log.error("Pedido não encontrado para o código {}", codigoPedido);
+            return;
+        }
+
+        var pedido = pedidoEncontrado.get();
+        pedido.setStatus(status);
+        pedido.setUrlNotaFiscal(urlNotaFiscal);
+        repository.save(pedido);
+        log.info("Pedido {} atualizado para {}", codigoPedido, status);
+    }
+
+    @Transactional
     public void adicionarNovoPagamento(Long codigoPedido, String dadosCartao, TipoPagamento tipo){
         var pedidoEncontrado = repository.findById(codigoPedido);
 
