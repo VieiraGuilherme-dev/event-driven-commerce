@@ -1,7 +1,5 @@
 package com.ecommerceKafka.faturamento.service;
 
-import com.ecommerceKafka.faturamento.bucket.BucketFile;
-import com.ecommerceKafka.faturamento.bucket.BucketService;
 import com.ecommerceKafka.faturamento.model.Cliente;
 import com.ecommerceKafka.faturamento.model.ItemPedido;
 import com.ecommerceKafka.faturamento.model.Pedido;
@@ -14,10 +12,8 @@ import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -30,31 +26,10 @@ public class NotaFiscalService {
 
     private static final String TEMPLATE = "reports/nota-fiscal.jrxml";
 
-    private final BucketService bucketService;
     private final JasperReport relatorio;
 
-    public NotaFiscalService(BucketService bucketService) {
-        this.bucketService = bucketService;
+    public NotaFiscalService() {
         this.relatorio = compilarTemplate();
-    }
-
-    /**
-     * Gera o PDF da nota fiscal do pedido, envia para o bucket e devolve a URL de acesso.
-     */
-    public String gerar(Pedido pedido) {
-        byte[] pdf = gerarPdf(pedido);
-        String nomeArquivo = "nota_fiscal_pedido_" + pedido.codigo() + ".pdf";
-
-        bucketService.upload(new BucketFile(
-                nomeArquivo,
-                new ByteArrayInputStream(pdf),
-                MediaType.APPLICATION_PDF,
-                pdf.length
-        ));
-
-        String url = bucketService.getUrl(nomeArquivo);
-        log.info("Nota fiscal do pedido {} gerada: {}", pedido.codigo(), nomeArquivo);
-        return url;
     }
 
     /**

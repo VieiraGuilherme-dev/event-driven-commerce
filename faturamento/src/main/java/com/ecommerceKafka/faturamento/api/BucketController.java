@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/bucket")
@@ -49,12 +50,13 @@ public class BucketController {
     }
 
     @GetMapping
-    public ResponseEntity<String> getUrl(@RequestParam String fileName) {
+    public ResponseEntity<Map<String, String>> getUrl(@RequestParam String fileName) {
         try{
             String url = service.getUrl(fileName);
-            return  ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY).body(url);
+            return ResponseEntity.ok(Map.of("url", url));
         }catch (Exception e){
-            return ResponseEntity.status(500).body("Erro ao obter URL do arquivo: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("erro", "Erro ao obter URL do arquivo: " + e.getMessage()));
         }
     }
 
