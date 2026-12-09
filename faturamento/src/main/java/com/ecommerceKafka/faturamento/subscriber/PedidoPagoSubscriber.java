@@ -1,7 +1,8 @@
 package com.ecommerceKafka.faturamento.subscriber;
 
 import com.ecommerceKafka.faturamento.mapper.PedidoMapper;
-import com.ecommerceKafka.faturamento.GeradorNotaFiscal;
+import com.ecommerceKafka.faturamento.publisher.FaturamentoPublisher;
+import com.ecommerceKafka.faturamento.service.GeradorNotaFiscal;
 import com.ecommerceKafka.faturamento.subscriber.representation.DetalhePedidoRepresentation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ public class PedidoPagoSubscriber {
     private final ObjectMapper objectMapper;
     private final PedidoMapper pedidoMapper;
     private final GeradorNotaFiscal geradorNotaFiscal;
+    private final FaturamentoPublisher faturamentoPublisher;
 
     @KafkaListener(
             groupId = "${spring.kafka.consumer.group-id}",
@@ -28,7 +30,8 @@ public class PedidoPagoSubscriber {
             var pedido = pedidoMapper.map(representation);
             log.info("Pedido pago {} recebido para faturamento", pedido.codigo());
 
-            geradorNotaFiscal.gerar(pedido);
+            var urlNotaFiscal = geradorNotaFiscal.gerar(pedido);
+            faturamentoPublisher.publicar(pedido, urlNotaFiscal);
         } catch (JacksonException e) {
             log.error("Erro ao ler mensagem de pedido pago: {}", json, e);
         } catch (Exception e) {

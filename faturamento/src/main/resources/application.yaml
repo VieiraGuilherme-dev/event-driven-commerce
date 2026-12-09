@@ -33,7 +33,7 @@ icompras:
       server-url: 'localhost:29092'
       topics:
         pedidos-pagos: 'icompras.pedidos-pagos'
-        pedidos-faturados: 'icompras.pedidos-faturados'
+        pedidos-faturados: 'icompras-pedidos-faturado'
 
     bucket:
       url: 'http://localhost:9000'
