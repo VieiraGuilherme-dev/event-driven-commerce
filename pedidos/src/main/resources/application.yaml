@@ -22,8 +22,10 @@ spring:
         format_sql: true
 
   kafka:
+    bootstrap-servers: ${icompras.config.kafka.server-url}
     consumer:
       group-id: icompras-pedidos
+      auto-offset-reset: earliest
 
 server:
   port: 8085

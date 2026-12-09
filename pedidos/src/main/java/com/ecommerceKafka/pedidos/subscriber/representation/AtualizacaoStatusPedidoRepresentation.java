@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 public record AtualizacaoStatusPedidoRepresentation(
         Long codigo,
         StatusPedido status,
-        String urlNotaFiscal
+        String urlNotaFiscal,
+        String codigoRastreio
 ) {
 }

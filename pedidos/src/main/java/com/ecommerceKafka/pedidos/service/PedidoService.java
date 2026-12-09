@@ -108,6 +108,22 @@ public class PedidoService {
     }
 
     @Transactional
+    public void atualizarPedidoEnviado(Long codigoPedido, StatusPedido status, String codigoRastreio) {
+        var pedidoEncontrado = repository.findById(codigoPedido);
+
+        if (pedidoEncontrado.isEmpty()) {
+            log.error("Pedido não encontrado para o código {}", codigoPedido);
+            return;
+        }
+
+        var pedido = pedidoEncontrado.get();
+        pedido.setStatus(status);
+        pedido.setCodigoRastreio(codigoRastreio);
+        repository.save(pedido);
+        log.info("Pedido {} atualizado para {}", codigoPedido, status);
+    }
+
+    @Transactional
     public void adicionarNovoPagamento(Long codigoPedido, String dadosCartao, TipoPagamento tipo){
         var pedidoEncontrado = repository.findById(codigoPedido);
 
